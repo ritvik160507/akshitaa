@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Akshitaa 💗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  background:black;
+  overflow:hidden;
+  font-family: 'Georgia', serif;
+}
+
+/* SLIDE */
+.slide{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  transition:opacity 3s ease;
+}
+
+/* ACTIVE SLIDE */
+.slide.active{
+  opacity:1;
+}
+
+/* TEXT */
+.text{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8%;
+  text-align:center;
+  font-size:clamp(18px,4vw,32px);
+  line-height:1.6;
+  font-weight:500;
+  animation:fadeText 4s ease;
+  background:rgba(0,0,0,0.35);
+}
+
+/* COLOR ANIMATION */
+@keyframes colorShift{
+  0%{color:#ffb6c1;}
+  33%{color:#ffd1dc;}
+  66%{color:#ffc0cb;}
+  100%{color:#ffb6c1;}
+}
+
+.text span{
+  animation:colorShift 8s infinite;
+}
+
+/* FADE TEXT */
+@keyframes fadeText{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* CAT OVERLAY */
+.cat{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  opacity:0.4;
+  pointer-events:none;
+}
+
+/* FINAL SCREEN */
+#final{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:black;
+  color:red;
+  font-size:clamp(28px,6vw,60px);
+  text-align:center;
+  opacity:0;
+  transition:opacity 3s ease;
+  text-shadow:0 0 25px red;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="ishq.mp3"></audio>
+
+<div id="container"></div>
+<div id="final">Forever missing you, Akshitaa 💔</div>
+
+<script>
+const slidesText = [
+`Akshita, Kaise ho tum? Tabiyat theek rehti hai tumhari?
+Pata hai, yeh sawaal puchna aaj bhi kitna mushkil lagta hai…`,
+
+`Tumhari care karna meri aadat si thi.
+Aaj bhi sochta hoon — khaana time pe khaya ya nahi,
+zyada thak toh nahi jaati.`,
+
+`13 September ke baad se sab kuch chal toh raha hai,
+par dil se kuch bhi theek nahi lagta.`,
+
+`Late nights yaad aati hain —
+video calls, tumhari awaaz,
+aur tumhare chhote nakhre.`,
+
+`Shayad tum abhi samajh nahi paayi
+kaun tumse sach mein pyaar karta hai.`,
+
+`Main koi pressure nahi daal raha,
+bas isliye keh raha hoon kyunki
+aaj bhi tumhari parwah hai.`,
+
+`Agar mann ho toh ek chhoti si baat kar lena…
+sirf baat, bina expectation ke.`
+];
+
+const container = document.getElementById("container");
+const music = document.getElementById("music");
+let slideIndex = 0;
+let imageIndex = 1;
+
+/* START MUSIC AFTER USER TAP */
+document.body.addEventListener("click",()=>{
+  music.volume = 0.7;
+  music.play();
+},{once:true});
+
+/* CREATE SLIDE */
+function showSlide(text, img, cat=false){
+  const slide=document.createElement("div");
+  slide.className="slide";
+  slide.style.backgroundImage=`url(photos/image${img}.jpg)`;
+
+  const textDiv=document.createElement("div");
+  textDiv.className="text";
+  textDiv.innerHTML=`<span>${text}</span>`;
+  slide.appendChild(textDiv);
+
+  if(cat){
+    const catDiv=document.createElement("div");
+    catDiv.className="cat";
+    catDiv.style.backgroundImage=`url(cats/cat${(slideIndex%4)+1}.png)`;
+    slide.appendChild(catDiv);
+  }
+
+  container.appendChild(slide);
+  setTimeout(()=>slide.classList.add("active"),100);
+
+  setTimeout(()=>{
+    slide.classList.remove("active");
+    setTimeout(()=>slide.remove(),3000);
+  },12000); // LONG duration
+}
+
+/* TEXT SLIDES */
+function nextTextSlide(){
+  if(slideIndex < slidesText.length){
+    showSlide(
+      slidesText[slideIndex],
+      imageIndex,
+      [1,3,5,7].includes(slideIndex)
+    );
+    slideIndex++;
+    imageIndex++;
+    setTimeout(nextTextSlide,12000);
+  } else {
+    startImageShow();
+  }
+}
+
+/* IMAGE SLIDESHOW */
+function startImageShow(){
+  let i=imageIndex;
+  const interval=setInterval(()=>{
+    if(i<=21){
+      showSlide("", i);
+      i++;
+    } else {
+      clearInterval(interval);
+      endFinal();
+    }
+  },5000);
+}
+
+/* FINAL SCREEN */
+function endFinal(){
+  music.volume=0;
+  document.getElementById("final").style.opacity=1;
+}
+
+nextTextSlide();
+</script>
+
+</body>
+</html>
